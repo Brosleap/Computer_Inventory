@@ -20,3 +20,4 @@ samples, guidance on mobile development, and a full API reference.
 flutter clean
 flutter pub get
 flutter run
+flutter build apk --release

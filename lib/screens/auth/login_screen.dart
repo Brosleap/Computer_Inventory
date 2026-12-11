@@ -77,7 +77,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(
                       isSetup
                           ? 'បង្កើតគណនី Admin ដំបូង'
-                          : 'សូមចូលប្រើដើម្បីបន្ត',
+                          : 'Login',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium
                           ?.copyWith(color: scheme.onSurfaceVariant),
