@@ -43,6 +43,12 @@ class Computer {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// អ្នកប្រើដែលបានបង្កើត/កែចុងក្រោយ (ID សម្រាប់រក្សាទុក, ឈ្មោះមកពី JOIN)
+  final int? createdBy;
+  final int? updatedBy;
+  final String? createdByName;
+  final String? updatedByName;
+
   Computer({
     this.id,
     required this.assetCode,
@@ -63,8 +69,38 @@ class Computer {
     this.note = '',
     DateTime? createdAt,
     DateTime? updatedAt,
+    this.createdBy,
+    this.updatedBy,
+    this.createdByName,
+    this.updatedByName,
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now();
+
+  Computer copyWith({int? createdBy, int? updatedBy}) => Computer(
+        id: id,
+        assetCode: assetCode,
+        brand: brand,
+        model: model,
+        type: type,
+        cpu: cpu,
+        ram: ram,
+        storage: storage,
+        os: os,
+        serialNumber: serialNumber,
+        ipAddress: ipAddress,
+        userName: userName,
+        departmentId: departmentId,
+        status: status,
+        purchaseDate: purchaseDate,
+        photoPath: photoPath,
+        note: note,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        createdBy: createdBy ?? this.createdBy,
+        updatedBy: updatedBy ?? this.updatedBy,
+        createdByName: createdByName,
+        updatedByName: updatedByName,
+      );
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -86,6 +122,8 @@ class Computer {
         'note': note,
         'created_at': createdAt.toIso8601String(),
         'updated_at': updatedAt.toIso8601String(),
+        'created_by': createdBy,
+        'updated_by': updatedBy,
       };
 
   factory Computer.fromMap(Map<String, dynamic> m) => Computer(
@@ -110,5 +148,9 @@ class Computer {
         note: (m['note'] ?? '') as String,
         createdAt: DateTime.parse(m['created_at'] as String),
         updatedAt: DateTime.parse(m['updated_at'] as String),
+        createdBy: m['created_by'] as int?,
+        updatedBy: m['updated_by'] as int?,
+        createdByName: m['created_by_name'] as String?,
+        updatedByName: m['updated_by_name'] as String?,
       );
 }

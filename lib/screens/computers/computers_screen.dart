@@ -5,6 +5,7 @@ import '../../data/models/computer.dart';
 import '../../providers/computer_provider.dart';
 import '../../providers/department_provider.dart';
 import '../../providers/filter_provider.dart';
+import '../../providers/permissions_provider.dart';
 import 'computer_detail_screen.dart';
 import 'computer_form_screen.dart';
 import 'computer_photo.dart';
@@ -54,7 +55,7 @@ class _ComputersScreenState extends ConsumerState<ComputersScreen> {
   void _add() {
     final departments = ref.read(departmentProvider).value ?? [];
     if (departments.isEmpty) {
-      _toast('សូមបន្ថែមនាយកដ្ឋានជាមុនសិន');
+      _toast('សូមបន្ថែមផ្នែកជាមុនសិន');
       return;
     }
     _openForm();
@@ -120,6 +121,7 @@ class _ComputersScreenState extends ConsumerState<ComputersScreen> {
     final filterNotifier = ref.read(computerFilterProvider.notifier);
     final filtered = ref.watch(filteredComputersProvider);
     final total = ref.watch(computerProvider).value?.length ?? 0;
+    final canDelete = ref.watch(permissionsProvider).canDeleteComputer;
     final departments = ref.watch(departmentProvider).value ?? [];
     final deptNames = {
       for (final s in departments) s.department.id!: s.department.name,
@@ -163,7 +165,7 @@ class _ComputersScreenState extends ConsumerState<ComputersScreen> {
             child: Row(
               children: [
                 _menuChip<int>(
-                  label: 'នាយកដ្ឋាន',
+                  label: 'ផ្នែក',
                   selected: filter.departmentId,
                   options: [
                     for (final s in departments)
@@ -261,11 +263,13 @@ class _ComputersScreenState extends ConsumerState<ComputersScreen> {
                                       if (v == 'edit') _openForm(computer: c);
                                       if (v == 'delete') _delete(c);
                                     },
-                                    itemBuilder: (_) => const [
-                                      PopupMenuItem(
+                                    itemBuilder: (_) => [
+                                      const PopupMenuItem(
                                           value: 'edit', child: Text('កែ')),
-                                      PopupMenuItem(
-                                          value: 'delete', child: Text('លុប')),
+                                      if (canDelete)
+                                        const PopupMenuItem(
+                                            value: 'delete',
+                                            child: Text('លុប')),
                                     ],
                                   ),
                                 ],

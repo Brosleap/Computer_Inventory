@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/department.dart';
 import '../../providers/department_provider.dart';
+import '../../providers/permissions_provider.dart';
 
 class DepartmentsScreen extends ConsumerWidget {
   const DepartmentsScreen({super.key});
@@ -16,7 +17,7 @@ class DepartmentsScreen extends ConsumerWidget {
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => const _NameDialog(title: 'បន្ថែមនាយកដ្ឋាន'),
+      builder: (_) => const _NameDialog(title: 'បន្ថែមផ្នែក'),
     );
     if (name == null) return;
     final error = await ref.read(departmentProvider.notifier).add(name);
@@ -28,7 +29,7 @@ class DepartmentsScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (_) =>
-          _NameDialog(title: 'កែឈ្មោះនាយកដ្ឋាន', initialName: d.name),
+          _NameDialog(title: 'កែឈ្មោះផ្នែក', initialName: d.name),
     );
     if (name == null || name.trim() == d.name) return;
     final error =
@@ -41,7 +42,7 @@ class DepartmentsScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('លុបនាយកដ្ឋាន'),
+        title: const Text('លុបផ្នែក'),
         content: Text('តើអ្នកចង់លុប "${d.name}" មែនទេ?'),
         actions: [
           TextButton(
@@ -61,9 +62,10 @@ class DepartmentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final departments = ref.watch(departmentProvider);
+    final canDelete = ref.watch(permissionsProvider).canDeleteDepartment;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('នាយកដ្ឋាន')),
+      appBar: AppBar(title: const Text('ផ្នែក')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(context, ref),
         icon: const Icon(Icons.add),
@@ -75,7 +77,7 @@ class DepartmentsScreen extends ConsumerWidget {
         data: (items) {
           if (items.isEmpty) {
             return const Center(
-              child: Text('មិនទាន់មាននាយកដ្ឋានទេ\nចុច "បន្ថែម" ដើម្បីចាប់ផ្តើម',
+              child: Text('មិនទាន់មានផ្នែកទេ\nចុច "បន្ថែម" ដើម្បីចាប់ផ្តើម',
                   textAlign: TextAlign.center),
             );
           }
@@ -91,15 +93,19 @@ class DepartmentsScreen extends ConsumerWidget {
                 child: ListTile(
                   leading: const CircleAvatar(child: Icon(Icons.apartment)),
                   title: Text(d.name),
-                  subtitle: Text('${item.computerCount} computer'),
+                  subtitle: Text(
+                    '${item.computerCount} computer'
+                    '${d.createdByName != null ? ' • បង្កើតដោយ ${d.createdByName}' : ''}',
+                  ),
                   trailing: PopupMenuButton<String>(
                     onSelected: (v) {
                       if (v == 'edit') _edit(context, ref, d);
                       if (v == 'delete') _delete(context, ref, d);
                     },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'edit', child: Text('កែ')),
-                      PopupMenuItem(value: 'delete', child: Text('លុប')),
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(value: 'edit', child: Text('កែ')),
+                      if (canDelete)
+                        const PopupMenuItem(value: 'delete', child: Text('លុប')),
                     ],
                   ),
                   onTap: () => _edit(context, ref, d),
@@ -155,9 +161,9 @@ class _NameDialogState extends State<_NameDialog> {
           controller: _controller,
           autofocus: true,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(labelText: 'ឈ្មោះនាយកដ្ឋាន'),
+          decoration: const InputDecoration(labelText: 'ឈ្មោះផ្នែក'),
           validator: (v) => (v == null || v.trim().isEmpty)
-              ? 'សូមបញ្ចូលឈ្មោះនាយកដ្ឋាន'
+              ? 'សូមបញ្ចូលឈ្មោះផ្នែក'
               : null,
           onFieldSubmitted: (_) => _submit(),
         ),

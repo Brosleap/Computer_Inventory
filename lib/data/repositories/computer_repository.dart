@@ -8,22 +8,26 @@ class ComputerRepository {
     final args = <Object?>[];
 
     if (departmentId != null) {
-      where.add('department_id = ?');
+      where.add('c.department_id = ?');
       args.add(departmentId);
     }
     if (query != null && query.trim().isNotEmpty) {
-      where.add('(asset_code LIKE ? OR brand LIKE ? OR model LIKE ? '
-          'OR user_name LIKE ?)');
+      where.add('(c.asset_code LIKE ? OR c.brand LIKE ? OR c.model LIKE ? '
+          'OR c.user_name LIKE ?)');
       final q = '%${query.trim()}%';
       args.addAll([q, q, q, q]);
     }
 
-    final rows = await db.query(
-      'computers',
-      where: where.isEmpty ? null : where.join(' AND '),
-      whereArgs: args,
-      orderBy: 'updated_at DESC',
-    );
+    final rows = await db.rawQuery('''
+      SELECT c.*,
+             cu.username AS created_by_name,
+             uu.username AS updated_by_name
+      FROM computers c
+      LEFT JOIN users cu ON cu.id = c.created_by
+      LEFT JOIN users uu ON uu.id = c.updated_by
+      ${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}'}
+      ORDER BY c.updated_at DESC
+    ''', args);
     return rows.map(Computer.fromMap).toList();
   }
 
@@ -34,7 +38,11 @@ class ComputerRepository {
 
   Future<int> update(Computer c) async {
     final db = await DbHelper.instance.database;
-    final map = c.toMap()..['updated_at'] = DateTime.now().toIso8601String();
+    // មិនកែអ្នកបង្កើត និងថ្ងៃបង្កើតដើម
+    final map = c.toMap()
+      ..['updated_at'] = DateTime.now().toIso8601String()
+      ..remove('created_by')
+      ..remove('created_at');
     return db.update('computers', map, where: 'id = ?', whereArgs: [c.id]);
   }
 

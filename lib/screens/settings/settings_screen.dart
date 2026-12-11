@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../providers/auth_provider.dart';
+import '../../providers/permissions_provider.dart';
+import '../users/users_screen.dart';
 import '../../providers/theme_provider.dart';
 
 const _palette = <Color>[
@@ -23,10 +26,31 @@ const _palette = <Color>[
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ចាកចេញ'),
+        content: const Text('តើអ្នកចង់ចាកចេញពីគណនីមែនទេ?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('បោះបង់')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('ចាកចេញ')),
+        ],
+      ),
+    );
+    if (ok == true) await ref.read(authProvider.notifier).logout();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(themeProvider);
     final notifier = ref.read(themeProvider.notifier);
+    final user = ref.watch(authProvider).value?.user;
+    final perms = ref.watch(permissionsProvider);
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -34,6 +58,40 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (user != null) ...[
+            Text('គណនី', style: textTheme.titleMedium),
+            const SizedBox(height: 12),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.person)),
+                title: Text(user.username),
+                subtitle: Text(user.role.label),
+                trailing: FilledButton.tonalIcon(
+                  onPressed: () => _confirmLogout(context, ref),
+                  icon: const Icon(Icons.logout),
+                  label: const Text('ចាកចេញ'),
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+          ],
+          if (perms.canManageUsers) ...[
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.group),
+                title: const Text('គ្រប់គ្រងអ្នកប្រើប្រាស់'),
+                subtitle: const Text('បង្កើតគណនី កំណត់ពាក្យសម្ងាត់ និងតួនាទី'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const UsersScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+          ],
           Text('ពណ៌កម្មវិធី', style: textTheme.titleMedium),
           const SizedBox(height: 12),
           Wrap(
@@ -102,9 +160,7 @@ class _ColorDot extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurface, width: 3)
               : null,
         ),
-        child: selected
-            ? const Icon(Icons.check, color: Colors.white)
-            : null,
+        child: selected ? const Icon(Icons.check, color: Colors.white) : null,
       ),
     );
   }

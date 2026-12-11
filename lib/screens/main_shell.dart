@@ -38,7 +38,7 @@ class MainShell extends ConsumerWidget {
           NavigationDestination(
               icon: Icon(Icons.apartment_outlined),
               selectedIcon: Icon(Icons.apartment),
-              label: 'នាយកដ្ឋាន'),
+              label: 'ផ្នែក'),
           NavigationDestination(
               icon: Icon(Icons.settings_outlined),
               selectedIcon: Icon(Icons.settings),

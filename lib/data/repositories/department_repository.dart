@@ -19,9 +19,10 @@ class DepartmentRepository {
   Future<List<DepartmentSummary>> getAllWithCount() async {
     final db = await DbHelper.instance.database;
     final rows = await db.rawQuery('''
-      SELECT d.*, COUNT(c.id) AS computer_count
+      SELECT d.*, u.username AS created_by_name, COUNT(c.id) AS computer_count
       FROM departments d
       LEFT JOIN computers c ON c.department_id = d.id
+      LEFT JOIN users u ON u.id = d.created_by
       GROUP BY d.id
       ORDER BY d.name COLLATE NOCASE
     ''');
@@ -40,8 +41,11 @@ class DepartmentRepository {
 
   Future<int> update(Department d) async {
     final db = await DbHelper.instance.database;
-    return db.update('departments', d.toMap(),
-        where: 'id = ?', whereArgs: [d.id]);
+    // មិនកែអ្នកបង្កើត និងថ្ងៃបង្កើតដើម
+    final map = d.toMap()
+      ..remove('created_by')
+      ..remove('created_at');
+    return db.update('departments', map, where: 'id = ?', whereArgs: [d.id]);
   }
 
   Future<int> computerCount(int departmentId) async {

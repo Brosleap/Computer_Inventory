@@ -5,6 +5,7 @@ import '../../core/photo_storage.dart';
 import '../../data/models/computer.dart';
 import '../../providers/computer_provider.dart';
 import '../../providers/department_provider.dart';
+import '../../providers/permissions_provider.dart';
 import 'computer_form_screen.dart';
 import 'computer_photo.dart';
 import 'computers_screen.dart' show statusColor;
@@ -91,6 +92,8 @@ class ComputerDetailScreen extends ConsumerWidget {
       ('កំណត់ចំណាំ', c.note),
       ('បានបង្កើត', _fmtDateTime(c.createdAt)),
       ('កែចុងក្រោយ', _fmtDateTime(c.updatedAt)),
+      ('បង្កើតដោយ', c.createdByName ?? ''),
+      ('កែចុងក្រោយដោយ', c.updatedByName ?? ''),
     ];
 
     return Scaffold(
@@ -106,7 +109,8 @@ class ComputerDetailScreen extends ConsumerWidget {
                   builder: (_) => ComputerFormScreen(computer: c)),
             ),
           ),
-          IconButton(
+          if (ref.watch(permissionsProvider).canDeleteComputer)
+            IconButton(
             tooltip: 'លុប',
             icon: const Icon(Icons.delete_outline),
             onPressed: () => _delete(context, ref, c),

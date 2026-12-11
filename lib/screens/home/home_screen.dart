@@ -88,12 +88,12 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              Text('តាមនាយកដ្ឋាន', style: textTheme.titleMedium),
+              Text('តាមផ្នែក', style: textTheme.titleMedium),
               const SizedBox(height: 8),
               if (departments.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text('មិនទាន់មាននាយកដ្ឋានទេ'),
+                  child: Text('មិនទាន់មានផ្នែកទេ'),
                 )
               else
                 Card(

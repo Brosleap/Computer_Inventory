@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/repositories/auth_repository.dart';
 import '../data/repositories/computer_repository.dart';
 import '../data/repositories/department_repository.dart';
 
@@ -8,3 +9,6 @@ final departmentRepositoryProvider =
 
 final computerRepositoryProvider =
     Provider<ComputerRepository>((ref) => ComputerRepository());
+
+final authRepositoryProvider =
+    Provider<AuthRepository>((ref) => AuthRepository());

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/app_theme.dart';
 import 'core/photo_storage.dart';
 import 'providers/theme_provider.dart';
-import 'screens/main_shell.dart';
+import 'screens/auth/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +24,7 @@ class MyApp extends ConsumerWidget {
       themeMode: theme.mode,
       theme: AppTheme.light(theme.seedColor),
       darkTheme: AppTheme.dark(theme.seedColor),
-      home: const MainShell(),
+      home: const AuthGate(),
     );
   }
 }
