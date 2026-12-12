@@ -76,7 +76,8 @@ class Computer {
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now();
 
-  Computer copyWith({int? createdBy, int? updatedBy}) => Computer(
+  Computer copyWith({int? createdBy, int? updatedBy, ComputerStatus? status}) =>
+      Computer(
         id: id,
         assetCode: assetCode,
         brand: brand,
@@ -90,7 +91,7 @@ class Computer {
         ipAddress: ipAddress,
         userName: userName,
         departmentId: departmentId,
-        status: status,
+        status: status ?? this.status,
         purchaseDate: purchaseDate,
         photoPath: photoPath,
         note: note,

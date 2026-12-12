@@ -21,4 +21,8 @@ class Permissions {
   bool get canAddComputer => isLoggedIn;
   bool get canEditComputer => isLoggedIn;
   bool get canDeleteComputer => isAdmin;
+
+  bool get canAddRepair => isLoggedIn;
+  bool get canEditRepair => isLoggedIn;
+  bool get canDeleteRepair => isAdmin;
 }

@@ -9,6 +9,7 @@ import '../../providers/permissions_provider.dart';
 import 'computer_form_screen.dart';
 import 'computer_photo.dart';
 import 'computers_screen.dart' show statusColor;
+import 'repair_history_section.dart';
 
 class ComputerDetailScreen extends ConsumerWidget {
   final int computerId;
@@ -178,6 +179,8 @@ class ComputerDetailScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          RepairHistorySection(computer: c),
         ],
       ),
     );
